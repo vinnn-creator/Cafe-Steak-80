@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cafe Steak 80 - Premium Ordering System</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Playfair Display -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,800;1,600&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons for Beautiful UI -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            gold: '#D4AF37',
+                            goldHover: '#F3E5AB',
+                            dark: '#0D0D0C',
+                            darkGray: '#1A1A18',
+                            lightGray: '#2D2D2A',
+                            accentRed: '#C8102E'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Modern Scrollbar Customization */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0D0D0C;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #3F3F37;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #D4AF37;
+        }
+
+        /* Smooth tab transition styling */
+        .page-tab {
+            display: none;
+            opacity: 0;
+            transform: translateY(15px);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .page-tab.active {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Thermal receipt styling effect */
+        .receipt-container {
+            background: #ffffff;
+            color: #000000;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            position: relative;
+            font-family: 'Courier New', Courier, monospace;
+        }
+        .receipt-container::after {
+            content: "";
+            position: absolute;
+            bottom: -8px;
+            left: 0;
+            right: 0;
+            height: 12px;
+            background-image: linear-gradient(-45deg, transparent 4px, #ffffff 4px), 
+                              linear-gradient(45deg, transparent 4px, #ffffff 4px);
+            background-size: 8px 12px;
+        }
+    </style>
+</head>
+<body class="bg-brand-dark text-stone-100 font-sans min-h-screen flex flex-col pb-24 selection:bg-brand-gold selection:text-brand-dark">
+
+    <!-- Brand Header -->
+    <header class="sticky top-0 z-40 bg-brand-dark/95 backdrop-blur-md border-b border-stone-800 py-4 px-6 shadow-xl">
+        <div class="max-w-6xl mx-auto flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <div class="bg-brand-gold text-brand-dark p-2 rounded-xl font-serif font-black text-xl tracking-tighter shadow-lg shadow-brand-gold/10">
+                    S80
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold tracking-wider text-brand-gold">CAFE STEAK 80</h1>
+                    <p class="text-[10px] text-stone-400 font-medium tracking-widest uppercase">Premium Dining Experience</p>
+                </div>
+            </div>
+            
+            <!-- Quick Table & User Status Badge -->
+            <div class="flex items-center space-x-3 text-xs">
+                <div class="bg-brand-darkGray border border-stone-700 px-3 py-1.5 rounded-full flex items-center space-x-2">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                    <span class="text-stone-300 font-semibold uppercase tracking-wider" id="user-table-display">Meja #01</span>
+                </div>
+                <button onclick="openTableConfigModal()" class="text-brand-gold hover:text-white transition duration-200" title="Ubah Info Meja">
+                    <i class="fa-solid fa-pen-to-square text-lg"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-6 md:px-6">
+
+        <!-- ================= BERANDA PAGE ================= -->
+        <section id="tab-beranda" class="page-tab active">
+            <!-- Hero Promo Banner -->
+            <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-brand-darkGray to-stone-900 border border-stone-800 p-8 md:p-12 shadow-2xl mb-10 flex flex-col md:flex-row justify-between items-center gap-8">
+                <div class="absolute -right-20 -top-20 w-80 h-80 bg-brand-gold/10 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute -left-20 -bottom-20 w-80 h-80 bg-brand-accentRed/5 rounded-full blur-3xl pointer-events-none"></div>
+                
+                <div class="relative z-10 space-y-4 max-w-lg text-center md:text-left">
+                    <span class="px-3 py-1 bg-brand-gold/20 text-brand-gold border border-brand-gold/30 rounded-full text-xs font-semibold tracking-wider uppercase">
+                        Sajian Istimewa
+                    </span>
+                    <h2 class="text-3xl md:text-5xl font-serif font-extrabold leading-tight text-white">
+                        Sempurnakan <br class="hidden md:inline">Cita Rasa <span class="text-brand-gold">Steak Premium</span>
+                    </h2>
+                    <p class="text-sm text-stone-400 leading-relaxed">
+                        Kami menghadirkan pilihan Meltique Steak berkualitas tinggi, hidangan nasi aromatik siram, pasta autentik, camilan gurih, dan kesegaran racikan minuman eksklusif.
+                    </p>
+                    <div class="pt-2 flex flex-wrap justify-center md:justify-start gap-4">
+                        <button onclick="switchTab('pesan')" class="px-6 py-3 bg-brand-gold text-brand-dark font-semibold rounded-xl hover:bg-brand-goldHover transform hover:-translate-y-0.5 transition duration-300 shadow-lg shadow-brand-gold/20">
+                            Mulai Pesan <i class="fa-solid fa-arrow-right ml-2 text-sm"></i>
+                        </button>
+                        <a href="#about-us" class="px-6 py-3 bg-stone-800 hover:bg-stone-700 text-stone-300 font-semibold rounded-xl transition duration-300">
+                            Cari Tahu Alamat
+                        </a>
+                    </div>
+                </div>
+                <!-- Dynamic Mini Stats Showcase (Text-based luxury) -->
+                <div class="grid grid-cols-2 gap-4 w-full md:w-auto shrink-0">
+                    <div class="bg-stone-900/60 p-5 rounded-2xl border border-stone-800 text-center flex flex-col justify-center min-w-[130px]">
+                        <span class="text-3xl font-serif text-brand-gold font-bold">100%</span>
+                        <span class="text-[10px] uppercase text-stone-400 tracking-wider mt-1">Daging Halal</span>
+                    </div>
+                    <div class="bg-stone-900/60 p-5 rounded-2xl border border-stone-800 text-center flex flex-col justify-center min-w-[130px]">
+                        <span class="text-3xl font-serif text-brand-gold font-bold">25K+</span>
+                        <span class="text-[10px] uppercase text-stone-400 tracking-wider mt-1">Harga Mulai</span>
+                    </div>
+                    <div class="bg-stone-900/60 p-5 rounded-2xl border border-stone-800 text-center flex flex-col justify-center min-w-[130px]">
+                        <span class="text-3xl font-serif text-brand-gold font-bold">4.8</span>
+                        <span class="text-[10px] uppercase text-stone-400 tracking-wider mt-1">Ulasan Google</span>
+                    </div>
+                    <div class="bg-stone-900/60 p-5 rounded-2xl border border-stone-800 text-center flex flex-col justify-center min-w-[130px]">
+                        <span class="text-3xl font-serif text-brand-gold font-bold">30+</span>
+                        <span class="text-[10px] uppercase text-stone-400 tracking-wider mt-1">Varian Menu</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Best Seller Showcase Section -->
+            <div class="mb-12">
+                <div class="flex justify-between items-end mb-6">
+                    <div>
+                        <h3 class="text-2xl font-serif font-bold text-white">Rekomendasi Chef</h3>
+                        <p class="text-xs text-stone-400 mt-1">Pilihan hidangan terbaik paling diminati pelanggan setia kami</p>
+                    </div>
+                    <button onclick="switchTab('pesan')" class="text-xs text-brand-gold hover:underline font-semibold flex items-center gap-1">
+                        Lihat Semua <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                    </button>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6" id="chef-recommendations-list">
+                    <!-- Dynamic Chef Picks populated by JS -->
+                </div>
+            </div>
+
+            <!-- About and Info Card -->
+            <div id="about-us" class="grid grid-cols-1 md:grid-cols-2 gap-6 bg-brand-darkGray/40 border border-stone-800/80 rounded-3xl p-8 shadow-inner">
+                <div>
+                    <h4 class="text-xl font-serif font-bold text-brand-gold mb-3">Sajian Steak Modern</h4>
+                    <p class="text-sm text-stone-400 leading-relaxed mb-4">
+                        Cafe Steak 80 mendedikasikan hidangan lezat dengan harga bersahabat tanpa mengurangi standar rasa terbaik. Dari kreasi daging steak premium hingga saus racikan manual penuh rasa, setiap menu adalah karya seni kuliner.
+                    </p>
+                    <div class="space-y-2 text-sm text-stone-300">
+                        <div class="flex items-center space-x-3">
+                            <i class="fa-solid fa-clock text-brand-gold"></i>
+                            <span>Buka Setiap Hari: 11.00 - 22.00 WIB</span>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <i class="fa-solid fa-location-dot text-brand-gold"></i>
+                            <span>Jl. Mahakam, Depok</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-stone-900 p-6 rounded-2xl border border-stone-800/60 flex flex-col justify-between">
+                    <div>
+                        <h5 class="text-sm font-bold tracking-wider text-white uppercase mb-2">Butuh Bantuan Pelayanan?</h5>
+                        <p class="text-xs text-stone-400 leading-relaxed">
+                            Butuh bantuan pemesanan langsung, request khusus, atau ingin reservasi grup besar? Anda dapat menghubungi kru pelayan kami di area restoran atau hubungi CS kami.
+                        </p>
+                    </div>
+                    <div class="mt-4 flex gap-3">
+                        <button onclick="callWaiterAlert()" class="flex-1 py-3 px-4 bg-amber-500/10 hover:bg-amber-500/20 text-brand-gold border border-brand-gold/20 hover:border-brand-gold/40 text-xs font-semibold rounded-xl transition duration-200">
+                            <i class="fa-solid fa-bell mr-2"></i> Panggil Pelayan
+                        </button>
+                        <a href="https://wa.me/628811210757" target="_blank" class="flex-1 py-3 px-4 bg-stone-800 hover:bg-stone-700 text-stone-300 text-xs text-center font-semibold rounded-xl transition duration-200">
+                            <i class="fa-brands fa-whatsapp mr-2"></i> WhatsApp CS
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ================= RUANG PESAN (MENU GRID) PAGE ================= -->
+        <section id="tab-pesan" class="page-tab">
+            <!-- Search & Filters Sticky Bar -->
+            <div class="mb-8 space-y-4">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-2xl md:text-3xl font-serif font-bold text-white">Daftar Menu Makanan & Minuman</h2>
+                        <p class="text-xs text-stone-400 mt-1">Pilih menu favorit Anda dan tambahkan catatan rasa kustomisasi sesuai selera</p>
+                    </div>
+                    
+                    <!-- Beautiful Instant Search -->
+                    <div class="relative w-full md:w-80">
+                        <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-stone-500 text-sm"></i>
+                        <input type="text" id="menu-search-input" oninput="filterMenu()" placeholder="Cari hidangan favorit Anda..." class="w-full bg-brand-darkGray border border-stone-800 focus:border-brand-gold rounded-full py-2.5 pl-11 pr-4 text-sm text-stone-200 placeholder-stone-500 outline-none transition duration-300 focus:ring-1 focus:ring-brand-gold/30">
+                    </div>
+                </div>
+
+                <!-- Horizontal Category Filter Chips -->
+                <div class="flex items-center space-x-2 overflow-x-auto pb-2 -mx-4 px-4 scrollbar-none">
+                    <button onclick="setMenuCategory('semua')" class="category-chip shrink-0 px-5 py-2.5 bg-brand-gold text-brand-dark font-semibold text-xs rounded-full transition duration-300 shadow-md shadow-brand-gold/10" data-cat="semua">
+                        🍳 Semua Menu
+                    </button>
+                    <button onclick="setMenuCategory('makanan')" class="category-chip shrink-0 px-5 py-2.5 bg-brand-darkGray hover:bg-stone-800 text-stone-400 hover:text-white font-semibold text-xs rounded-full transition duration-300" data-cat="makanan">
+                        🥩 Makanan Utama
+                    </button>
+                    <button onclick="setMenuCategory('minuman')" class="category-chip shrink-0 px-5 py-2.5 bg-brand-darkGray hover:bg-stone-800 text-stone-400 hover:text-white font-semibold text-xs rounded-full transition duration-300" data-cat="minuman">
+                        🍹 Minuman Segar
+                    </button>
+                    <button onclick="setMenuCategory('camilan')" class="category-chip shrink-0 px-5 py-2.5 bg-brand-darkGray hover:bg-stone-800 text-stone-400 hover:text-white font-semibold text-xs rounded-full transition duration-300" data-cat="camilan">
+                        🍟 Camilan Ringan
+                    </button>
+                </div>
+            </div>
+
+            <!-- Dynamic Interactive Menu Cards Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="menu-cards-container">
+                <!-- Javascript will load the items here -->
+            </div>
+
+            <!-- Empty Menu Search State -->
+            <div id="empty-search-state" class="hidden py-16 text-center space-y-4">
+                <div class="text-stone-600 text-5xl">
+                    <i class="fa-regular fa-face-frown"></i>
+                </div>
+                <h4 class="text-lg font-bold text-stone-300">Menu Tidak Ditemukan</h4>
+                <p class="text-xs text-stone-500 max-w-md mx-auto">Kami tidak dapat menemukan kecocokan dengan keyword pencarian Anda. Silakan coba menu andalan lainnya!</p>
+            </div>
+        </section>
+
+
+        <!-- ================= KERANJANG & CHECKOUT PAGE ================= -->
+        <section id="tab-keranjang" class="page-tab">
+            <h2 class="text-2xl md:text-3xl font-serif font-bold text-white mb-2">Keranjang Pesanan Anda</h2>
+            <p class="text-xs text-stone-400 mb-8">Tinjau kembali pilihan hidangan Anda, tambahkan kustomisasi catatan, dan pilih metode transaksi pembayaran</p>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                <!-- Left: List of Cart Items -->
+                <div class="lg:col-span-7 space-y-4" id="cart-items-wrapper">
+                    <!-- Dynamic Cart Rows Generated Here -->
+                </div>
+
+                <!-- Right: Customer Info & Checkout Form -->
+                <div class="lg:col-span-5 bg-brand-darkGray border border-stone-800 rounded-3xl p-6 shadow-xl space-y-6">
+                    <div>
+                        <h3 class="text-base font-bold text-white tracking-wide border-b border-stone-800 pb-3 uppercase">
+                            Informasi Pemesan & Pembayaran
+                        </h3>
+                    </div>
+
+                    <!-- Customer Detail Form -->
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-stone-400 uppercase tracking-wider mb-2">Nama Pelanggan *</label>
+                            <input type="text" id="cust-name-input" placeholder="Masukkan nama Anda..." class="w-full bg-stone-900 border border-stone-800 focus:border-brand-gold rounded-xl py-3 px-4 text-sm text-stone-200 placeholder-stone-600 outline-none transition duration-200">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-stone-400 uppercase tracking-wider mb-2">Nomor Meja Restoran *</label>
+                            <input type="number" id="cust-table-input" value="1" min="1" max="100" class="w-full bg-stone-900 border border-stone-800 focus:border-brand-gold rounded-xl py-3 px-4 text-sm text-stone-200 placeholder-stone-600 outline-none transition duration-200">
+                        </div>
+                    </div>
+
+                    <!-- Payment Option Selectors -->
+                    <div class="space-y-3">
+                        <label class="block text-xs font-semibold text-stone-400 uppercase tracking-wider">Pilih Metode Pembayaran *</label>
+                        <div class="grid grid-cols-3 gap-3">
+                            <!-- QRIS Option -->
+                            <button onclick="setPaymentMethod('qris')" id="pay-btn-qris" class="pay-method-btn flex flex-col items-center justify-center p-4 rounded-2xl bg-stone-900 border border-stone-800 hover:border-brand-gold text-stone-400 hover:text-white transition-all duration-300">
+                                <i class="fa-solid fa-qrcode text-2xl mb-2 text-brand-gold"></i>
+                                <span class="text-xs font-bold">QRIS Digital</span>
+                            </button>
+                            <!-- Cash Option -->
+                            <button onclick="setPaymentMethod('tunai')" id="pay-btn-tunai" class="pay-method-btn flex flex-col items-center justify-center p-4 rounded-2xl bg-brand-gold text-brand-dark border border-brand-gold hover:border-brand-goldHover transition-all duration-300">
+                                <i class="fa-solid fa-hand-holding-dollar text-2xl mb-2"></i>
+                                <span class="text-xs font-bold">Bayar Kasir</span>
+                            </button>
+                            <!-- Debit Option -->
+                            <button onclick="setPaymentMethod('debit')" id="pay-btn-debit" class="pay-method-btn flex flex-col items-center justify-center p-4 rounded-2xl bg-stone-900 border border-stone-800 hover:border-brand-gold text-stone-400 hover:text-white transition-all duration-300">
+                                <i class="fa-solid fa-credit-card text-2xl mb-2 text-brand-gold"></i>
+                                <span class="text-xs font-bold">Debit / Card</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Price Calculation Invoice -->
+                    <div class="bg-stone-900/60 p-5 rounded-2xl border border-stone-800/80 space-y-3 text-sm">
+                        <div class="flex justify-between text-stone-400">
+                            <span>Subtotal Menu</span>
+                            <span id="price-subtotal">Rp 0</span>
+                        </div>
+                        <div class="flex justify-between text-stone-400">
+                            <span>Pajak Restoran & Layanan (10%)</span>
+                            <span id="price-tax">Rp 0</span>
+                        </div>
+                        <div class="border-t border-stone-800/60 pt-3 flex justify-between font-bold text-white text-base">
+                            <span class="text-brand-gold">Total Bayar</span>
+                            <span id="price-total">Rp 0</span>
+                        </div>
+                    </div>
+
+                    <!-- Action Trigger Buttons -->
+                    <div class="space-y-3 pt-2">
+                        <button onclick="processCheckoutOrder()" class="w-full py-4 bg-brand-gold text-brand-dark font-extrabold text-sm rounded-2xl hover:bg-brand-goldHover tracking-wider uppercase shadow-lg shadow-brand-gold/15 transition duration-300 transform hover:-translate-y-0.5">
+                            Konfirmasi & Bayar Pesanan <i class="fa-solid fa-receipt ml-2"></i>
+                        </button>
+                        <button onclick="switchTab('pesan')" class="w-full py-3 bg-stone-800/40 hover:bg-stone-800 text-stone-400 hover:text-stone-200 text-xs font-semibold rounded-2xl transition duration-200">
+                            Tambah Menu Makanan Lagi
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ================= STRUK / TRANSAKSI PAGE ================= -->
+        <section id="tab-struk" class="page-tab">
+            <div class="max-w-md mx-auto py-4">
+                <div class="text-center mb-8">
+                    <h2 class="text-2xl md:text-3xl font-serif font-bold text-white">Struk Transaksi</h2>
+                    <p class="text-xs text-stone-400 mt-1">Simpan salinan cetak struk digital ini untuk validasi pemesanan</p>
+                </div>
+
+                <!-- Interactive Receipt Display Box -->
+                <div id="receipt-invoice-output">
+                    <!-- Javascript will injection paper block here based on ordering status -->
+                    <div class="bg-stone-900 border border-stone-800 rounded-3xl p-8 text-center space-y-4">
+                        <div class="w-16 h-16 bg-stone-800 text-brand-gold flex items-center justify-center rounded-full mx-auto text-2xl">
+                            <i class="fa-solid fa-receipt"></i>
+                        </div>
+                        <h4 class="text-base font-bold text-stone-200">Tidak Ada Riwayat Transaksi Aktif</h4>
+                        <p class="text-xs text-stone-500 max-w-xs mx-auto">Anda belum menyelesaikan pemesanan hidangan di Cafe Steak 80 saat ini.</p>
+                        <button onclick="switchTab('pesan')" class="mt-2 px-5 py-2.5 bg-brand-gold text-brand-dark font-bold text-xs rounded-xl">
+                            Mulai Pesan Menu
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Customizable Toast Notifications Box -->
+    <div id="custom-toast" class="fixed top-24 left-1/2 -translate-x-1/2 z-50 bg-brand-darkGray/90 backdrop-blur-md border border-brand-gold/30 text-white py-3.5 px-6 rounded-2xl shadow-2xl flex items-center space-x-3 text-xs opacity-0 pointer-events-none transform -translate-y-4 transition-all duration-300">
+        <i class="fa-solid fa-circle-check text-brand-gold text-base" id="toast-icon"></i>
+        <span id="toast-message" class="font-semibold tracking-wide">Pesan Berhasil Ditambahkan!</span>
+    </div>
+
+    <!-- Dynamic Note & Custom Quantity Modal dialog -->
+    <div id="note-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 opacity-0 pointer-events-none transition-all duration-300">
+        <div class="bg-brand-darkGray border border-stone-800 rounded-3xl max-w-md w-full overflow-hidden shadow-2xl transform scale-95 transition-all duration-300" id="note-modal-card">
+            <!-- Modal Header -->
+            <div class="bg-stone-900 px-6 py-5 border-b border-stone-800 flex justify-between items-center">
+                <div>
+                    <span class="text-[10px] text-brand-gold font-bold tracking-wider uppercase">Pilihan Kustomisasi</span>
+                    <h3 class="text-base font-bold text-white mt-0.5" id="modal-item-title">Custom Item Menu</h3>
+                </div>
+                <button onclick="closeCustomNoteModal()" class="text-stone-400 hover:text-white">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <!-- Modal Body -->
+            <div class="p-6 space-y-6">
+                <!-- Special Request Catatan -->
+                <div class="space-y-2">
+                    <label class="block text-xs font-semibold text-stone-400 uppercase tracking-wider">Catatan Khusus (Notes)</label>
+                    <textarea id="modal-item-note" rows="3" placeholder="Contoh: Saus dipisah, Sedikit es batu, Kurangi gula..." class="w-full bg-stone-900 border border-stone-800 focus:border-brand-gold rounded-xl py-3 px-4 text-xs text-stone-200 placeholder-stone-600 outline-none transition duration-200 resize-none"></textarea>
+                </div>
+                <!-- Quantity Selector -->
+                <div class="flex items-center justify-between bg-stone-900 p-4 rounded-2xl border border-stone-800">
+                    <div>
+                        <span class="text-xs font-bold text-white block">Jumlah Pesanan</span>
+                        <span class="text-[10px] text-stone-500" id="modal-item-price-desc">Harga Satuan: Rp 25.000</span>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <button onclick="adjustModalQty(-1)" class="w-9 h-9 rounded-xl bg-stone-800 hover:bg-stone-700 text-white flex items-center justify-center transition">
+                            <i class="fa-solid fa-minus text-xs"></i>
+                        </button>
+                        <span id="modal-qty-display" class="text-base font-extrabold text-white w-6 text-center">1</span>
+                        <button onclick="adjustModalQty(1)" class="w-9 h-9 rounded-xl bg-stone-800 hover:bg-stone-700 text-white flex items-center justify-center transition">
+                            <i class="fa-solid fa-plus text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <!-- Modal Footer -->
+            <div class="px-6 py-4 bg-stone-900 border-t border-stone-800 flex gap-3">
+                <button onclick="closeCustomNoteModal()" class="flex-1 py-3 bg-stone-800 hover:bg-stone-700 text-stone-400 hover:text-white text-xs font-semibold rounded-xl transition duration-200">
+                    Kembali
+                </button>
+                <button onclick="saveItemToCart()" class="flex-1 py-3 bg-brand-gold hover:bg-brand-goldHover text-brand-dark text-xs font-extrabold rounded-xl transition duration-200">
+                    Tambahkan <i class="fa-solid fa-cart-plus ml-1.5"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- QRIS Simulated Overlay Modal -->
+    <div id="qris-overlay" class="fixed inset-0 bg-black/90 backdrop-blur-md z-50 flex items-center justify-center p-4 opacity-0 pointer-events-none transition-all duration-300">
+        <div class="bg-white text-brand-dark p-6 rounded-3xl max-w-sm w-full text-center space-y-4 border-2 border-brand-gold transform scale-95 transition-all duration-300" id="qris-card">
+            <h4 class="text-sm font-black tracking-widest text-brand-accentRed">QRIS DINAMIS</h4>
+            <div class="font-serif italic text-lg font-bold">Cafe Steak 80 - Depok</div>
+            <!-- Simulated QR Code Graphics using Pure CSS elements -->
+            <div class="relative w-56 h-56 mx-auto bg-stone-100 rounded-2xl flex items-center justify-center border-4 border-stone-950 p-2 shadow-inner">
+                <!-- QR Code Grid Mockup -->
+                <div class="w-full h-full bg-[radial-gradient(#000_15%,transparent_16%)] [background-size:12px_12px] opacity-90 relative">
+                    <!-- Standard QR Anchor squares -->
+                    <div class="absolute top-0 left-0 w-12 h-12 border-4 border-black bg-white flex items-center justify-center">
+                        <div class="w-6 h-6 bg-black"></div>
+                    </div>
+                    <div class="absolute top-0 right-0 w-12 h-12 border-4 border-black bg-white flex items-center justify-center">
+                        <div class="w-6 h-6 bg-black"></div>
+                    </div>
+                    <div class="absolute bottom-0 left-0 w-12 h-12 border-4 border-black bg-white flex items-center justify-center">
+                        <div class="w-6 h-6 bg-black"></div>
+                    </div>
+                    <!-- Center Logo S80 inside QR -->
+                    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-brand-gold text-brand-dark font-serif font-black px-2 py-1 rounded text-xs border border-white">
+                        S80
+                    </div>
+                </div>
+            </div>
+            <div>
+                <span class="block text-xs text-stone-500">TOTAL PEMBAYARAN</span>
+                <span class="text-xl font-extrabold text-stone-900" id="qris-payable-total">Rp 0</span>
+            </div>
+            <div class="text-[10px] text-stone-400 leading-relaxed uppercase tracking-wider">
+                Silakan scan QRIS di atas dengan m-Banking / e-Wallet.<br>Pembayaran otomatis diverifikasi dalam hitungan detik.
+            </div>
+            <button onclick="confirmQrisPayment()" class="w-full py-3 bg-brand-gold text-brand-dark font-extrabold text-xs rounded-xl hover:bg-brand-goldHover uppercase tracking-widest transition duration-200">
+                Sudah Bayar / Konfirmasi <i class="fa-solid fa-circle-check ml-1"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Table Config Modal dialog -->
+    <div id="table-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 opacity-0 pointer-events-none transition-all duration-300">
+        <div class="bg-brand-darkGray border border-stone-800 rounded-3xl max-w-xs w-full overflow-hidden shadow-2xl p-6 space-y-4">
+            <h4 class="text-base font-bold text-white font-serif">Pengaturan Meja Makan</h4>
+            <div class="space-y-3 text-xs">
+                <div>
+                    <label class="block text-stone-400 mb-1">Nomor Meja Saat Ini</label>
+                    <input type="number" id="table-modal-input" min="1" max="100" class="w-full bg-stone-900 border border-stone-800 rounded-xl py-3 px-4 text-white outline-none">
+                </div>
+            </div>
+            <div class="flex gap-2">
+                <button onclick="closeTableConfigModal()" class="flex-1 py-2.5 bg-stone-800 text-stone-400 rounded-xl">Kembali</button>
+                <button onclick="saveTableConfig()" class="flex-1 py-2.5 bg-brand-gold text-brand-dark font-bold rounded-xl">Simpan</button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Bottom Floating App Taskbar (Navigation) -->
+    <nav class="fixed bottom-0 left-0 right-0 z-40 bg-brand-darkGray/90 backdrop-blur-xl border-t border-stone-800/80 px-4 py-3 md:py-4 shadow-3xl">
+        <div class="max-w-xl mx-auto flex justify-between items-center relative">
+            
+            <!-- Beranda Button -->
+            <button onclick="switchTab('beranda')" id="nav-beranda" class="nav-item flex flex-col items-center flex-1 py-1 text-brand-gold transition duration-200">
+                <i class="fa-solid fa-house-chimney text-lg md:text-xl"></i>
+                <span class="text-[9px] font-semibold tracking-wider mt-1.5">Beranda</span>
+            </button>
+
+            <!-- Pesan Menu Button -->
+            <button onclick="switchTab('pesan')" id="nav-pesan" class="nav-item flex flex-col items-center flex-1 py-1 text-stone-500 hover:text-white transition duration-200">
+                <i class="fa-solid fa-utensils text-lg md:text-xl"></i>
+                <span class="text-[9px] font-semibold tracking-wider mt-1.5">Ruang Pesan</span>
+            </button>
+
+            <!-- Cart Centralized Button (Interactive Hub) -->
+            <button onclick="switchTab('keranjang')" id="nav-keranjang" class="nav-item flex flex-col items-center flex-1 py-1 text-stone-500 hover:text-white transition duration-200 relative">
+                <div class="relative">
+                    <i class="fa-solid fa-basket-shopping text-lg md:text-xl"></i>
+                    <!-- Dynamic Cart Badge counter -->
+                    <span id="cart-badge-count" class="absolute -top-2 -right-3.5 bg-brand-accentRed text-white text-[9px] font-black w-5 h-5 rounded-full flex items-center justify-center border-2 border-brand-darkGray scale-0 transition-transform duration-300">
+                        0
+                    </span>
+                </div>
+                <span class="text-[9px] font-semibold tracking-wider mt-1.5">Keranjang</span>
+            </button>
+
+            <!-- Struk/Transaksi Button -->
+            <button onclick="switchTab('struk')" id="nav-struk" class="nav-item flex flex-col items-center flex-1 py-1 text-stone-500 hover:text-white transition duration-200">
+                <i class="fa-solid fa-receipt text-lg md:text-xl"></i>
+                <span class="text-[9px] font-semibold tracking-wider mt-1.5">Struk Online</span>
+            </button>
+            
+        </div>
+    </nav>
+
+
+    <!-- Javascript Engine -->
+    <script>
+        // Full parsed menu list of Cafe Steak 80
+        const menuData = [
+            // Category: Makanan
+            { id: 'm1', name: 'Chicken Steak with Mix Vegetables & French Fries', category: 'makanan', price: 25000, desc: 'Pilihan Saus: Barbeque / Black Pepper Sauce', recommends: true },
+            { id: 'm2', name: 'Chicken Steak Mushroom Sauce', category: 'makanan', price: 30000, desc: 'Daging ayam juicy disiram saus jamur premium gurih', recommends: true },
+            { id: 'm3', name: 'Chicken Wings', category: 'makanan', price: 29000, desc: 'Sayap ayam krispi bumbu gurih khas Steak 80' },
+            { id: 'm4', name: 'Chicken Katsu', category: 'makanan', price: 33000, desc: 'Fillet dada ayam goreng krispi renyah ala katsu jepang' },
+            { id: 'm5', name: 'Chicken Cordon Bleu', category: 'makanan', price: 38000, desc: 'Ayam gulung isi smoke beef dan keju meleleh mewah', recommends: true },
+            { id: 'm6', name: 'Beef Steak Tenderloin Meltique 150 Gr', category: 'makanan', price: 59000, desc: 'Daging sapi meltique melt-in-mouth super empuk', recommends: true },
+            { id: 'm7', name: 'Sosis Steak', category: 'makanan', price: 25000, desc: 'Sosis panggang jumbo disiram saus premium pilihan' },
+            { id: 'm8', name: 'Nasi Ayam Teriyaki Siram', category: 'makanan', price: 33000, desc: 'Nasi hangat disiram tumis ayam gurih saus teriyaki manis' },
+            { id: 'm9', name: 'Nasi Ayam Capcay Siram', category: 'makanan', price: 33000, desc: 'Kombinasi nasi hangat dengan tumis sayur sehat dan ayam' },
+            { id: 'm10', name: 'Nasi Ayam Lada Hitam Siram', category: 'makanan', price: 33000, desc: 'Sensasi pedas hangat lada hitam disiram di atas nasi ayam' },
+            { id: 'm11', name: 'Nasi Ayam Mentega Siram', category: 'makanan', price: 33000, desc: 'Ayam bumbu mentega aromatik disiram di atas nasi hangat' },
+            { id: 'm12', name: 'Nasi Daun Jeruk with Chicken Karaage', category: 'makanan', price: 33000, desc: 'Nasi wangi daun jeruk segar berpadu karaage krispi gurih' },
+            { id: 'm13', name: 'Nasi Ayam Asam Manis Siram', category: 'makanan', price: 33000, desc: 'Saus asam manis buah segar disiram di atas nasi hangat krispi' },
+            { id: 'm14', name: 'Nasi Goreng ala Steak 80', category: 'makanan', price: 27000, desc: 'Nasi goreng khas racikan rempah istimewa Cafe Steak 80' },
+            { id: 'm15', name: 'Spaghetti Bolognese', category: 'makanan', price: 25000, desc: 'Pasta spaghetti disiram saus bolognese daging sapi cincang segar' },
+            { id: 'm16', name: 'Spaghetti Carbonara', category: 'makanan', price: 37000, desc: 'Pasta super creamy berpadu keju parmesan asli dan smoke beef' },
+            { id: 'm17', name: 'Kwetiaw Spicy Tar Tar Sauce', category: 'makanan', price: 25000, desc: 'Kwetiaw goreng pedas mantap dipadukan saus tar-tar kental' },
+            { id: 'm18', name: 'Ifu Mie', category: 'makanan', price: 35000, desc: 'Mie kering krispi disiram kuah kental sayuran segar dan bakso' },
+
+            // Category: Minuman
+            { id: 'd1', name: 'Ice Lemon Tea', category: 'minuman', price: 12000, desc: 'Kesegaran teh alami berpadu perasan lemon murni dingin' },
+            { id: 'd2', name: 'Yakult Milk Leci Tea', category: 'minuman', price: 18000, desc: 'Perpaduan sehat yakult, susu segar dan keharuman teh leci' },
+            { id: 'd3', name: 'Ice Lemon Grass', category: 'minuman', price: 18000, desc: 'Minuman herbal rempah serai wangi menyegarkan pikiran' },
+            { id: 'd4', name: 'Ice Pink Lava', category: 'minuman', price: 15000, desc: 'Minuman susu pink legendaris creamy super harum' },
+            { id: 'd5', name: 'Ice Lemonade', category: 'minuman', price: 17000, desc: 'Sari buah lemon asli segar asam manis super dingin' },
+            { id: 'd6', name: 'Ice Grape Milk', category: 'minuman', price: 17000, desc: 'Susu dingin modern dipadu cita rasa anggur premium' },
+            { id: 'd7', name: 'Ice Strawberry Milk', category: 'minuman', price: 17000, desc: 'Susu sapi pasteurisasi dingin dipadu saus strawberry' },
+            { id: 'd8', name: 'Strawberry Float', category: 'minuman', price: 22000, desc: 'Teh strawberry segar dengan toping es krim vanilla lembut' },
+            { id: 'd9', name: 'Ice Strawberry', category: 'minuman', price: 12000, desc: 'Sirup strawberry segar manis dingin pelepas dahaga' },
+            { id: 'd10', name: 'Mocca Float', category: 'minuman', price: 22000, desc: 'Kopi mocca dingin dengan toping es krim vanilla lezat' },
+            { id: 'd11', name: 'Ice Melon', category: 'minuman', price: 12000, desc: 'Es sirup melon hijau manis menyegarkan' },
+            { id: 'd12', name: 'Coffee Cream Hazelnut', category: 'minuman', price: 22000, desc: 'Kopi premium harum hazelnut dengan krimer kental' },
+            { id: 'd13', name: 'Ice Cocopan', category: 'minuman', price: 12000, desc: 'Es kelapa pandan merah manis klasik nan segar' },
+            { id: 'd14', name: 'Ice Coffee Gula Aren', category: 'minuman', price: 22000, desc: 'Kopi susu espreso berkualitas dipadu gula aren legit' },
+            { id: 'd15', name: 'Ice Chocolate', category: 'minuman', price: 22000, desc: 'Cokelat premium pekat dingin rasa mewah tidak terlalu manis' },
+            { id: 'd16', name: 'Ice Markisa', category: 'minuman', price: 12000, desc: 'Sirup markisa kuning khas yang asam manis segar' },
+            { id: 'd17', name: 'Coffee Nescafe', category: 'minuman', price: 12000, desc: 'Seduhan kopi hitam instan klasik andalan' },
+            { id: 'd18', name: 'Ice Fruit Punch', category: 'minuman', price: 12000, desc: 'Kombinasi dingin aneka rasa buah yang meledak di lidah' },
+            { id: 'd19', name: 'Air Putih / Es Batu', category: 'minuman', price: 3000, desc: 'Tambahan air es segar bersih penetral rasa' },
+            { id: 'd20', name: 'Ice Teh Manis', category: 'minuman', price: 5000, desc: 'Seduhan es teh manis klasik sejuta umat' },
+            { id: 'd21', name: 'Teh Tawar Hot/Ice', category: 'minuman', price: 5000, desc: 'Seduhan teh murni berkualitas panas atau dingin' },
+            { id: 'd22', name: 'Ice Jeruk', category: 'minuman', price: 12000, desc: 'Perasan es jeruk manis kaya vitamin C alami' },
+            { id: 'd23', name: 'Ice Lychee', category: 'minuman', price: 12000, desc: 'Es sirup buah leci manis harum menggoda' },
+            { id: 'd24', name: 'Cappucino Ice', category: 'minuman', price: 12000, desc: 'Es cappucino klasik dengan foam susu melimpah' },
+            { id: 'd25', name: 'Ice Milo Creamy', category: 'minuman', price: 22000, desc: 'Susu milo dingin kental ekstra cokelat gurih' },
+            { id: 'd26', name: 'Teh Tarik (Ice/Hot)', category: 'minuman', price: 12000, desc: 'Racikan teh tarik legendaris manis pekat pas' },
+            { id: 'd27', name: 'Chocolate with Ice Cream', category: 'minuman', price: 25000, desc: 'Cokelat pekat premium ditambah toping es krim lembut' },
+            { id: 'd28', name: 'Kopi Kapal Api', category: 'minuman', price: 6000, desc: 'Seduhan kopi hitam bubuk legendaris harum semerbak' },
+            { id: 'd29', name: 'Air Mineral', category: 'minuman', price: 6000, desc: 'Air mineral kemasan botol higienis' },
+
+            // Category: Camilan
+            { id: 's1', name: 'Meat Fresh Ball', category: 'camilan', price: 20000, desc: 'Bakso goreng lezat bertekstur krispi di luar empuk di dalam' },
+            { id: 's2', name: 'French Fries', category: 'camilan', price: 18000, desc: 'Kentang goreng impor gurih renyah teman santai terbaik' },
+            { id: 's3', name: 'Banana Crispy Cream Cheese', category: 'camilan', price: 22000, desc: 'Pisang krispi dengan krim keju melimpah berbalut rasa manis gurih' },
+            { id: 's4', name: 'Banana Crispy Cream', category: 'camilan', price: 12000, desc: 'Pisang krispi manis dengan olesan krim lembut istimewa' },
+            { id: 's5', name: 'Onion Ring', category: 'camilan', price: 22000, desc: 'Bawang bombay dibalut adonan tepung roti renyah krispi' },
+            { id: 's6', name: 'Ice Cream', category: 'camilan', price: 29000, desc: 'Tiga skup es krim premium dengan topping krim lezat' },
+        ];
+
+        // Global State variables
+        let cart = [];
+        let selectedCategory = 'semua';
+        let paymentMethod = 'tunai'; // Default: Tunai di kasir
+        let activeTab = 'beranda';
+        
+        // Modal state temp variables
+        let modalActiveItem = null;
+        let modalActiveQty = 1;
+
+        // Restaurant metadata
+        let tableNumber = "1";
+        let customerName = "";
+        let completedTransaction = null;
+
+        // Initialize App on Window Load
+        window.onload = function() {
+            renderChefRecommendations();
+            renderMenuGrid();
+            updateCartSummary();
+            
+            // Set dynamic table number default input
+            document.getElementById('cust-table-input').value = tableNumber;
+            document.getElementById('table-modal-input').value = tableNumber;
+        };
+
+        // Formatter Helper
+        function formatRupiah(amount) {
+            return 'Rp ' + amount.toLocaleString('id-ID');
+        }
+
+        // Switch Screen Tabs with smooth animation
+        function switchTab(tabId) {
+            // Hide all tabs
+            const tabs = document.querySelectorAll('.page-tab');
+            tabs.forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // Set current tab active
+            const currentTab = document.getElementById(`tab-${tabId}`);
+            if (currentTab) {
+                currentTab.classList.add('active');
+                activeTab = tabId;
+            }
+
+            // Update bottom taskbar items highlight
+            const navItems = document.querySelectorAll('.nav-item');
+            navItems.forEach(item => {
+                item.classList.remove('text-brand-gold');
+                item.classList.add('text-stone-500', 'hover:text-white');
+            });
+
+            const activeNav = document.getElementById(`nav-${tabId}`);
+            if (activeNav) {
+                activeNav.classList.remove('text-stone-500', 'hover:text-white');
+                activeNav.classList.add('text-brand-gold');
+            }
+
+            // Scroll to top of window dynamically
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Show Instant Toast Alert
+        function showToast(message, iconClass = "fa-circle-check", isError = false) {
+            const toast = document.getElementById('custom-toast');
+            const toastIcon = document.getElementById('toast-icon');
+            const toastMessage = document.getElementById('toast-message');
+
+            toastIcon.className = `fa-solid ${iconClass} ${isError ? 'text-brand-accentRed' : 'text-brand-gold'} text-base`;
+            toastMessage.innerText = message;
+            
+            toast.classList.remove('opacity-0', 'pointer-events-none', '-translate-y-4');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', 'pointer-events-none', '-translate-y-4');
+            }, 2500);
+        }
+
+        // Render Best Sellers (Chef Picks) on Home page
+        function renderChefRecommendations() {
+            const recommendationsWrapper = document.getElementById('chef-recommendations-list');
+            const chefPicks = menuData.filter(item => item.recommends).slice(0, 3);
+            
+            recommendationsWrapper.innerHTML = '';
+            
+            chefPicks.forEach(item => {
+                const card = document.createElement('div');
+                card.className = "bg-stone-900 border border-stone-800 rounded-2xl p-5 flex flex-col justify-between hover:border-brand-gold/50 transition-all duration-300 transform hover:-translate-y-1 shadow-lg";
+                
+                card.innerHTML = `
+                    <div>
+                        <div class="flex justify-between items-start mb-3">
+                            <span class="px-2.5 py-0.5 bg-brand-gold/10 text-brand-gold text-[10px] font-bold tracking-wider rounded-md uppercase">
+                                Chef Choice
+                            </span>
+                            <span class="text-xs font-semibold text-stone-400 uppercase">${item.category}</span>
+                        </div>
+                        <h4 class="text-base font-bold text-white mb-2 line-clamp-1">${item.name}</h4>
+                        <p class="text-xs text-stone-400 line-clamp-2 leading-relaxed mb-4">${item.desc}</p>
+                    </div>
+                    <div class="flex items-center justify-between border-t border-stone-800/80 pt-4">
+                        <span class="text-base font-extrabold text-brand-gold">${formatRupiah(item.price)}</span>
+                        <button onclick="openCustomNoteModal('${item.id}')" class="px-3.5 py-2 bg-brand-gold text-brand-dark hover:bg-brand-goldHover font-bold text-xs rounded-xl flex items-center gap-1.5 transition">
+                            <i class="fa-solid fa-plus"></i> Tambah
+                        </button>
+                    </div>
+                `;
+                recommendationsWrapper.appendChild(card);
+            });
+        }
+
+        // Render Full Menu Grid dynamically with filters
+        function renderMenuGrid() {
+            const container = document.getElementById('menu-cards-container');
+            const searchVal = document.getElementById('menu-search-input').value.toLowerCase();
+            const emptyState = document.getElementById('empty-search-state');
+
+            // Filter items matching selected category & search input
+            const filteredMenu = menuData.filter(item => {
+                const matchesCategory = selectedCategory === 'semua' || item.category === selectedCategory;
+                const matchesSearch = item.name.toLowerCase().includes(searchVal) || item.desc.toLowerCase().includes(searchVal);
+                return matchesCategory && matchesSearch;
+            });
+
+            // Handle empty states
+            if (filteredMenu.length === 0) {
+                container.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+                return;
+            } else {
+                container.classList.remove('hidden');
+                emptyState.classList.add('hidden');
+            }
+
+            container.innerHTML = '';
+            filteredMenu.forEach(item => {
+                const card = document.createElement('div');
+                card.className = "bg-stone-900 border border-stone-800 rounded-3xl p-6 flex flex-col justify-between hover:border-brand-gold/40 transition-all duration-300 shadow-md group relative";
+                
+                // Recommended badge marker
+                let recommendedBadge = '';
+                if(item.recommends) {
+                    recommendedBadge = `<span class="absolute top-4 right-4 bg-brand-gold/20 text-brand-gold text-[8px] font-black tracking-widest uppercase px-2 py-0.5 rounded-full"><i class="fa-solid fa-star text-[7px] mr-0.5"></i> Populer</span>`;
+                }
+
+                card.innerHTML = `
+                    ${recommendedBadge}
+                    <div>
+                        <div class="mb-2">
+                            <span class="text-[9px] uppercase tracking-wider text-stone-500 font-bold">${item.category}</span>
+                        </div>
+                        <h4 class="text-base font-bold text-white group-hover:text-brand-gold transition duration-200 line-clamp-1 mb-2 pr-12">${item.name}</h4>
+                        <p class="text-xs text-stone-400 line-clamp-3 leading-relaxed mb-6">${item.desc}</p>
+                    </div>
+                    <div class="flex items-center justify-between border-t border-stone-800/80 pt-4 mt-auto">
+                        <div class="flex flex-col">
+                            <span class="text-[10px] text-stone-500 font-bold uppercase tracking-wider">Harga</span>
+                            <span class="text-base font-extrabold text-white group-hover:text-brand-gold transition duration-200">${formatRupiah(item.price)}</span>
+                        </div>
+                        <button onclick="openCustomNoteModal('${item.id}')" class="px-4 py-2.5 bg-stone-800 hover:bg-brand-gold text-stone-200 hover:text-brand-dark font-extrabold text-xs rounded-xl flex items-center gap-2 transition duration-300 shadow-inner">
+                            <i class="fa-solid fa-cart-plus text-xs"></i> Pesan
+                        </button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Category Filter Controller
+        function setMenuCategory(cat) {
+            selectedCategory = cat;
+            
+            // Set chips styling
+            const chips = document.querySelectorAll('.category-chip');
+            chips.forEach(chip => {
+                const isSelected = chip.getAttribute('data-cat') === cat;
+                if (isSelected) {
+                    chip.className = "category-chip shrink-0 px-5 py-2.5 bg-brand-gold text-brand-dark font-bold text-xs rounded-full transition duration-300 shadow-md shadow-brand-gold/10";
+                } else {
+                    chip.className = "category-chip shrink-0 px-5 py-2.5 bg-brand-darkGray hover:bg-stone-800 text-stone-400 hover:text-white font-semibold text-xs rounded-full transition duration-300";
+                }
+            });
+
+            renderMenuGrid();
+        }
+
+        // Search Input Filter Controller
+        function filterMenu() {
+            renderMenuGrid();
+        }
+
+        // Table Config Modal Actions
+        function openTableConfigModal() {
+            const modal = document.getElementById('table-modal');
+            modal.classList.remove('opacity-0', 'pointer-events-none');
+            modal.querySelector('div').classList.remove('scale-95');
+            document.getElementById('table-modal-input').value = tableNumber;
+        }
+
+        function closeTableConfigModal() {
+            const modal = document.getElementById('table-modal');
+            modal.classList.add('opacity-0', 'pointer-events-none');
+            modal.querySelector('div').classList.add('scale-95');
+        }
+
+        function saveTableConfig() {
+            const value = document.getElementById('table-modal-input').value;
+            if(value && parseInt(value) > 0) {
+                tableNumber = parseInt(value).toString();
+                document.getElementById('user-table-display').innerText = `Meja #${tableNumber.padStart(2, '0')}`;
+                document.getElementById('cust-table-input').value = tableNumber;
+                showToast(`Nomor meja diperbarui ke Meja #${tableNumber.padStart(2, '0')}`);
+                closeTableConfigModal();
+            } else {
+                showToast("Isi nomor meja dengan benar!", "fa-circle-exclamation", true);
+            }
+        }
+
+        // Panggil Pelayan Alert Simulation
+        function callWaiterAlert() {
+            showToast(`Pelayan dipanggil ke Meja #${tableNumber.padStart(2, '0')}! Mohon tunggu sejenak.`);
+        }
+
+
+        // Customization Modal actions
+        function openCustomNoteModal(itemId) {
+            const item = menuData.find(i => i.id === itemId);
+            if (!item) return;
+
+            modalActiveItem = item;
+            modalActiveQty = 1;
+
+            // Setup elements contents
+            document.getElementById('modal-item-title').innerText = item.name;
+            document.getElementById('modal-item-price-desc').innerText = `Harga: ${formatRupiah(item.price)}`;
+            document.getElementById('modal-item-note').value = '';
+            document.getElementById('modal-qty-display').innerText = modalActiveQty;
+
+            // Trigger visual opening
+            const modal = document.getElementById('note-modal');
+            const card = document.getElementById('note-modal-card');
+            modal.classList.remove('opacity-0', 'pointer-events-none');
+            card.classList.remove('scale-95');
+        }
+
+        function closeCustomNoteModal() {
+            const modal = document.getElementById('note-modal');
+            const card = document.getElementById('note-modal-card');
+            modal.classList.add('opacity-0', 'pointer-events-none');
+            card.classList.add('scale-95');
+            
+            modalActiveItem = null;
+        }
+
+        function adjustModalQty(val) {
+            modalActiveQty += val;
+            if (modalActiveQty < 1) modalActiveQty = 1;
+            document.getElementById('modal-qty-display').innerText = modalActiveQty;
+        }
+
+
+        // Cart Logic Core Actions
+        function saveItemToCart() {
+            if (!modalActiveItem) return;
+
+            const noteInput = document.getElementById('modal-item-note').value.trim();
+            
+            // Check if item already exists in cart WITH SAME NOTE
+            const existingIndex = cart.findIndex(cartItem => cartItem.item.id === modalActiveItem.id && cartItem.note === noteInput);
+
+            if (existingIndex > -1) {
+                // If yes, update quantity
+                cart[existingIndex].qty += modalActiveQty;
+            } else {
+                // Else, insert new cart row
+                cart.push({
+                    item: modalActiveItem,
+                    qty: modalActiveQty,
+                    note: noteInput
+                });
+            }
+
+            // Sync visual feedback
+            updateCartSummary();
+            showToast(`Ditambahkan: ${modalActiveQty}x ${modalActiveItem.name}`);
+            closeCustomNoteModal();
+        }
+
+        // Update counts, subtotal prices and badge totals
+        function updateCartSummary() {
+            const badgeCount = document.getElementById('cart-badge-count');
+            
+            // Calc total item quantity count
+            const totalQty = cart.reduce((sum, cartItem) => sum + cartItem.qty, 0);
+            
+            // Badge visibility
+            if (totalQty > 0) {
+                badgeCount.innerText = totalQty;
+                badgeCount.classList.remove('scale-0');
+                badgeCount.classList.add('scale-100');
+            } else {
+                badgeCount.classList.remove('scale-100');
+                badgeCount.classList.add('scale-0');
+            }
+
+            // Update checkout calculation details
+            renderCartList();
+            recalculateCartTotals();
+        }
+
+        function recalculateCartTotals() {
+            const subtotalPrice = cart.reduce((sum, cartItem) => sum + (cartItem.item.price * cartItem.qty), 0);
+            const taxPrice = Math.round(subtotalPrice * 0.10); // 10% Restaurant Tax
+            const totalPrice = subtotalPrice + taxPrice;
+
+            document.getElementById('price-subtotal').innerText = formatRupiah(subtotalPrice);
+            document.getElementById('price-tax').innerText = formatRupiah(taxPrice);
+            document.getElementById('price-total').innerText = formatRupiah(totalPrice);
+        }
+
+        // Render Interactive Cart Checklist
+        function renderCartList() {
+            const cartWrapper = document.getElementById('cart-items-wrapper');
+            
+            if (cart.length === 0) {
+                cartWrapper.innerHTML = `
+                    <div class="bg-stone-900 border border-stone-800 rounded-3xl p-10 text-center space-y-4">
+                        <div class="w-16 h-16 bg-stone-800 text-stone-600 flex items-center justify-center rounded-full mx-auto text-2xl">
+                            <i class="fa-solid fa-basket-shopping"></i>
+                        </div>
+                        <h4 class="text-base font-bold text-stone-200">Keranjang Belanja Kosong</h4>
+                        <p class="text-xs text-stone-500 max-w-xs mx-auto">Silakan kunjungi menu pilihan kami untuk menemukan kebahagiaan kuliner Anda!</p>
+                        <button onclick="switchTab('pesan')" class="mt-2 px-5 py-2.5 bg-brand-gold hover:bg-brand-goldHover text-brand-dark font-extrabold text-xs rounded-xl transition">
+                            Lihat Menu Makanan
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            cartWrapper.innerHTML = '';
+            cart.forEach((cartItem, index) => {
+                const totalItemPrice = cartItem.item.price * cartItem.qty;
+                const row = document.createElement('div');
+                row.className = "bg-stone-900 border border-stone-800 rounded-3xl p-5 md:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 transition duration-200 hover:border-stone-700";
+                
+                // Subtly rendering note or showing input to edit directly
+                const displayNote = cartItem.note 
+                    ? `<div class="mt-1 text-xs text-stone-400 italic bg-stone-950 px-3 py-1.5 rounded-lg border-l-2 border-brand-gold max-w-fit flex items-center gap-1.5"><i class="fa-solid fa-comment-dots text-[10px]"></i> Note: "${cartItem.note}"</div>` 
+                    : `<button onclick="editItemNoteDirect(${index})" class="mt-1 text-[10px] text-stone-500 hover:text-brand-gold font-bold uppercase tracking-wider flex items-center gap-1"><i class="fa-solid fa-pen-nib"></i> Tambah Catatan Kustom</button>`;
+
+                row.innerHTML = `
+                    <div class="space-y-1.5 max-w-sm">
+                        <div class="flex items-center gap-2">
+                            <span class="text-[10px] uppercase font-extrabold text-brand-gold tracking-widest bg-brand-gold/10 px-2 py-0.5 rounded">${cartItem.item.category}</span>
+                        </div>
+                        <h4 class="text-sm font-extrabold text-white leading-snug">${cartItem.item.name}</h4>
+                        ${displayNote}
+                    </div>
+                    
+                    <div class="flex items-center justify-between md:justify-end gap-6 border-t md:border-t-0 border-stone-800/60 pt-3 md:pt-0">
+                        <div class="flex items-center space-x-3.5 bg-stone-950 p-1.5 rounded-xl border border-stone-800">
+                            <button onclick="adjustCartQty(${index}, -1)" class="w-7 h-7 rounded-lg bg-stone-900 hover:bg-stone-800 text-stone-300 flex items-center justify-center transition">
+                                <i class="fa-solid fa-minus text-[10px]"></i>
+                            </button>
+                            <span class="text-xs font-black text-white w-5 text-center">${cartItem.qty}</span>
+                            <button onclick="adjustCartQty(${index}, 1)" class="w-7 h-7 rounded-lg bg-stone-900 hover:bg-stone-800 text-stone-300 flex items-center justify-center transition">
+                                <i class="fa-solid fa-plus text-[10px]"></i>
+                            </button>
+                        </div>
+                        
+                        <div class="text-right flex flex-col justify-center min-w-[90px]">
+                            <span class="text-[9px] text-stone-500 uppercase font-bold tracking-widest">Total</span>
+                            <span class="text-sm font-black text-white">${formatRupiah(totalItemPrice)}</span>
+                        </div>
+
+                        <button onclick="removeItemFromCart(${index})" class="text-stone-500 hover:text-brand-accentRed transition p-1" title="Hapus menu">
+                            <i class="fa-regular fa-trash-can text-base"></i>
+                        </button>
+                    </div>
+                `;
+                cartWrapper.appendChild(row);
+            });
+        }
+
+        // Inline direct editing of notes
+        function editItemNoteDirect(index) {
+            const currentItem = cart[index];
+            const promptNote = prompt(`Catatan khusus untuk "${currentItem.item.name}":`, currentItem.note || "");
+            
+            if (promptNote !== null) {
+                cart[index].note = promptNote.trim();
+                updateCartSummary();
+                showToast("Catatan khusus diperbarui!");
+            }
+        }
+
+        function adjustCartQty(index, amount) {
+            cart[index].qty += amount;
+            if(cart[index].qty < 1) {
+                removeItemFromCart(index);
+            } else {
+                updateCartSummary();
+            }
+        }
+
+        function removeItemFromCart(index) {
+            const itemName = cart[index].item.name;
+            cart.splice(index, 1);
+            updateCartSummary();
+            showToast(`Dihapus: ${itemName}`, "fa-trash", true);
+        }
+
+
+        // Handle Payment Methods Selectors
+        function setPaymentMethod(method) {
+            paymentMethod = method;
+            
+            const buttons = document.querySelectorAll('.pay-method-btn');
+            buttons.forEach(btn => {
+                const btnId = btn.id;
+                const isSelected = btnId === `pay-btn-${method}`;
+                
+                if (isSelected) {
+                    btn.className = "pay-method-btn flex flex-col items-center justify-center p-4 rounded-2xl bg-brand-gold text-brand-dark border-2 border-brand-gold transition-all duration-300 transform scale-105 shadow-lg shadow-brand-gold/10";
+                    // Color icons accordingly
+                    btn.querySelector('i').className = `${btn.querySelector('i').className.replace('text-brand-gold', '')}`;
+                } else {
+                    btn.className = "pay-method-btn flex flex-col items-center justify-center p-4 rounded-2xl bg-stone-900 border border-stone-800 hover:border-brand-gold text-stone-400 hover:text-white transition-all duration-300";
+                    // Add gold color back if QR or Debit icon
+                    if (btnId !== 'pay-btn-tunai') {
+                        const icon = btn.querySelector('i');
+                        if(!icon.classList.contains('text-brand-gold')) {
+                            icon.classList.add('text-brand-gold');
+                        }
+                    }
+                }
+            });
+        }
+
+
+        // Process Order checkout validation
+        function processCheckoutOrder() {
+            if (cart.length === 0) {
+                showToast("Keranjang Anda masih kosong!", "fa-circle-exclamation", true);
+                return;
+            }
+
+            customerName = document.getElementById('cust-name-input').value.trim();
+            tableNumber = document.getElementById('cust-table-input').value.trim();
+
+            if (!customerName) {
+                showToast("Isi Nama Pelanggan terlebih dahulu!", "fa-circle-exclamation", true);
+                document.getElementById('cust-name-input').focus();
+                return;
+            }
+
+            if (!tableNumber || parseInt(tableNumber) <= 0) {
+                showToast("Isi Nomor Meja dengan benar!", "fa-circle-exclamation", true);
+                document.getElementById('cust-table-input').focus();
+                return;
+            }
+
+            const subtotalPrice = cart.reduce((sum, cartItem) => sum + (cartItem.item.price * cartItem.qty), 0);
+            const taxPrice = Math.round(subtotalPrice * 0.10);
+            const totalPrice = subtotalPrice + taxPrice;
+
+            // Handle payment simulations
+            if (paymentMethod === 'qris') {
+                // Show QRIS Modal
+                document.getElementById('qris-payable-total').innerText = formatRupiah(totalPrice);
+                
+                const qrisModal = document.getElementById('qris-overlay');
+                qrisModal.classList.remove('opacity-0', 'pointer-events-none');
+                qrisModal.querySelector('div').classList.remove('scale-95');
+            } else {
+                // Cash / Debit Card direct processing
+                executeCompleteTransaction();
+            }
+        }
+
+        // QRIS Confirmation
+        function confirmQrisPayment() {
+            // Close Qris Overlay
+            const qrisModal = document.getElementById('qris-overlay');
+            qrisModal.classList.add('opacity-0', 'pointer-events-none');
+            qrisModal.querySelector('div').classList.add('scale-95');
+
+            executeCompleteTransaction();
+        }
+
+        // Finalize transaction, generate digital receipt data
+        function executeCompleteTransaction() {
+            // Mock Date Generation
+            const today = new Date();
+            const dateStr = today.toLocaleDateString('id-ID', { year: 'numeric', month: 'long', day: 'numeric' });
+            const timeStr = today.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB';
+            
+            // Build Receipt object
+            const invoiceNumber = "CS80-" + Math.floor(100000 + Math.random() * 900000);
+            
+            completedTransaction = {
+                invoiceNumber: invoiceNumber,
+                customer: customerName,
+                table: tableNumber,
+                payment: paymentMethod,
+                date: dateStr,
+                time: timeStr,
+                items: [...cart],
+                subtotal: cart.reduce((sum, ci) => sum + (ci.item.price * ci.qty), 0)
+            };
+
+            // Success feedback
+            showToast("Pesanan Berhasil Diproses! Membuat Struk...");
+            
+            // Render Invoice Struk
+            renderStrukDigital();
+
+            // Clear Cart State
+            cart = [];
+            updateCartSummary();
+
+            // Redirect automatically to Struk Tab
+            setTimeout(() => {
+                switchTab('struk');
+            }, 800);
+        }
+
+
+        // Render Premium Digital Thermal Paper Receipt
+        function renderStrukDigital() {
+            const output = document.getElementById('receipt-invoice-output');
+            if(!completedTransaction) return;
+
+            const t = completedTransaction;
+            const tax = Math.round(t.subtotal * 0.10);
+            const grandTotal = t.subtotal + tax;
+
+            // Format Payment Label
+            let payLabel = "TUNAI (KASIR)";
+            if(t.payment === 'qris') payLabel = "QRIS DIGITAL (E-WAL)";
+            if(t.payment === 'debit') payLabel = "KARTU DEBIT/KREDIT";
+
+            // Map list of items to thermal receipt style text rows
+            let itemRowsHtml = "";
+            t.items.forEach(ci => {
+                const rowTotal = ci.item.price * ci.qty;
+                itemRowsHtml += `
+                    <div class="mb-1">
+                        <div class="flex justify-between font-bold">
+                            <span>${ci.item.name}</span>
+                            <span>${rowTotal.toLocaleString('id-ID')}</span>
+                        </div>
+                        <div class="flex justify-between text-xs text-stone-600">
+                            <span>${ci.qty} pcs x ${ci.item.price.toLocaleString('id-ID')}</span>
+                        </div>
+                        ${ci.note ? `<div class="text-[11px] text-stone-500 italic pl-2 border-l border-stone-400 font-sans leading-tight mt-0.5">Catatan: "${ci.note}"</div>` : ''}
+                    </div>
+                `;
+            });
+
+            output.innerHTML = `
+                <!-- Dynamic Printable Thermal Paper Card Wrapper -->
+                <div class="receipt-container p-6 rounded-t-xl text-stone-900 border-2 border-stone-200 text-sm select-none">
+                    
+                    <!-- S80 Header -->
+                    <div class="text-center space-y-1 mb-6 border-b-2 border-dashed border-stone-400 pb-4">
+                        <h3 class="text-lg font-black tracking-widest uppercase">CAFE STEAK 80</h3>
+                        <p class="text-xs uppercase font-bold tracking-wider">Jl. Mahakam, Depok</p>
+                        <p class="text-[10px] text-stone-500 font-sans">Telp: +62 881-1210-757</p>
+                    </div>
+
+                    <!-- Meta Details -->
+                    <div class="grid grid-cols-2 gap-y-1 text-xs mb-6 border-b-2 border-dashed border-stone-400 pb-4 font-sans leading-relaxed">
+                        <div>
+                            <span class="text-stone-500">Invoice:</span>
+                            <span class="font-bold text-stone-900">${t.invoiceNumber}</span>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-stone-500">Meja:</span>
+                            <span class="font-bold text-stone-900">#${t.table.padStart(2, '0')}</span>
+                        </div>
+                        <div>
+                            <span class="text-stone-500">Kasir:</span>
+                            <span class="font-bold text-stone-900">S80-Sistem</span>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-stone-500">Pemesan:</span>
+                            <span class="font-bold text-stone-900 uppercase">${t.customer}</span>
+                        </div>
+                        <div class="col-span-2 mt-1 border-t border-stone-100 pt-1 text-[10px] text-stone-500 flex justify-between">
+                            <span>${t.date}</span>
+                            <span>${t.time}</span>
+                        </div>
+                    </div>
+
+                    <!-- Item Rows List -->
+                    <div class="space-y-4 mb-6 border-b-2 border-dashed border-stone-400 pb-4">
+                        ${itemRowsHtml}
+                    </div>
+
+                    <!-- Price Billing Summary -->
+                    <div class="space-y-1.5 mb-6 border-b-2 border-dashed border-stone-400 pb-4">
+                        <div class="flex justify-between">
+                            <span>Subtotal:</span>
+                            <span>${t.subtotal.toLocaleString('id-ID')}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Pajak Resto (10%):</span>
+                            <span>${tax.toLocaleString('id-ID')}</span>
+                        </div>
+                        <div class="flex justify-between font-black text-base border-t border-dashed border-stone-300 pt-2">
+                            <span>TOTAL BAYAR:</span>
+                            <span>Rp ${grandTotal.toLocaleString('id-ID')}</span>
+                        </div>
+                    </div>
+
+                    <!-- Payment Meta Receipt details -->
+                    <div class="text-center space-y-3 pt-2 font-sans">
+                        <div class="text-xs bg-stone-100 py-2 px-3 rounded-lg border border-stone-200">
+                            <span class="text-[10px] text-stone-500 block">Metode Pembayaran</span>
+                            <span class="font-bold text-stone-900 uppercase tracking-wider">${payLabel}</span>
+                        </div>
+                        <div class="text-[11px] text-stone-500 italic max-w-xs mx-auto leading-relaxed mt-2 font-sans">
+                            "Terima kasih atas kunjungan Anda di Cafe Steak 80! Kritik dan saran dipersilakan."
+                        </div>
+                        <!-- Virtual verification checkmark -->
+                        <div class="text-emerald-600 font-bold text-xs uppercase flex items-center justify-center gap-1 mt-3">
+                            <i class="fa-solid fa-circle-check"></i> TRANSAKSI SUKSES / LUNAS
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Print Action bar for utility -->
+                <div class="mt-6 flex gap-3">
+                    <button onclick="window.print()" class="flex-1 py-3 bg-white text-stone-900 font-bold text-xs rounded-xl hover:bg-stone-100 flex items-center justify-center gap-2 transition border border-stone-200">
+                        <i class="fa-solid fa-print"></i> Cetak Struk
+                    </button>
+                    <button onclick="shareReceiptMock()" class="flex-1 py-3 bg-brand-gold text-brand-dark font-extrabold text-xs rounded-xl hover:bg-brand-goldHover flex items-center justify-center gap-2 transition shadow-md shadow-brand-gold/10">
+                        <i class="fa-solid fa-share-nodes"></i> Bagikan Struk
+                    </button>
+                </div>
+            `;
+        }
+
+        function shareReceiptMock() {
+            showToast("Link salinan Struk disalin ke clipboard!");
+            // Clipboard simulation fallback
+            document.execCommand('copy');
+        }
+    </script>
+</body>
+</html>
